@@ -1,0 +1,106 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Ficha del programa{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Ficha del programa</h1>
+    <div>
+        {% if es_grupo_admin %}
+        <a class="btn btn--secundario" href="{% url 'programas:editar_programa' programa.pk %}">Editar</a>
+        {% endif %}
+        <a class="btn btn--neutro" href="{% url 'programas:lista_programas' %}">Volver a la lista</a>
+    </div>
+</div>
+
+<div class="card grid-2">
+    <div class="span-todo"><strong>Nombre:</strong> {{ programa.nombre }}</div>
+    <div><strong>Siglas:</strong> {{ programa.siglas }}</div>
+    <div><strong>Nivel:</strong> {{ programa.get_nivel_display }}</div>
+    <div><strong>Fecha de creación:</strong> {{ programa.fecha_creacion|default:"—" }}</div>
+    <div><strong>Activo:</strong> {% if programa.activo %}Sí{% else %}No{% endif %}</div>
+    <div class="span-todo"><strong>Documento base:</strong> 
+        {% if programa.url_doc_base %}
+            <a class="link" href="{{ programa.url_doc_base }}" target="_blank">{{ programa.url_doc_base }}</a>
+        {% else %}
+            No registrado
+        {% endif %}
+    </div>
+    <div class="nota nota--peligro mt-2">
+        <h3>Coordinador actual</h3>
+        {% with current=programa.historial_coordinadores.first %}
+            {% if current and current.es_actual %}
+                <p class="m-0"><strong>{{ current.profesor.get_grado_academico_display }} {{ current.profesor.persona.nombre_completo }}</strong></p>
+                <p class="texto-sec mt-1">En el cargo desde: {{ current.fecha_inicio|default:"—" }}</p>
+            {% else %}
+                <p class="texto-peligro">Sin coordinador actual designado.</p>
+            {% endif %}
+        {% endwith %}
+        {% if es_grupo_admin %}
+        <div class="mt-2">
+            <a class="btn" href="{% url 'programas:asignar_coordinador' %}">Asignar nuevo coordinador</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<h2>Historial de coordinadores</h2>
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Profesor</th>
+            <th>Periodo</th>
+            <th class="c">¿Actual?</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for coord in programa.historial_coordinadores.all %}
+        <tr>
+            <td>{{ coord.profesor.get_grado_academico_display }} {{ coord.profesor.persona.nombre_completo }}</td>
+            <td>{{ coord.fecha_inicio|default:"—" }} &mdash; {{ coord.fecha_fin|default:"Presente" }}</td>
+            <td class="c">
+                {% if coord.es_actual %}
+                    <span class="badge badge--ok">Sí</span>
+                {% else %}
+                    No
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td class="c" colspan="3">No hay registros de coordinadores.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+
+<h2>Estudiantes activos</h2>
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Matrícula</th>
+            <th>Nombre completo</th>
+            <th class="c">Generación</th>
+            <th class="c">Ver</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for est in programa.estudiantes.all %}
+            {% if est.estado == 'ACTIVO' %}
+            <tr>
+                <td>{{ est.matricula }}</td>
+                <td>{{ est.persona.nombre_completo }}</td>
+                <td class="c">{{ est.generacion }}</td>
+                <td class="c">
+                    <a class="accion accion--ver" href="{% url 'personas:detalle_estudiante' est.pk %}">Ficha</a>
+                </td>
+            </tr>
+            {% endif %}
+        {% empty %}
+        <tr>
+            <td class="c" colspan="4">Sin alumnos activos.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

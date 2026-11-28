@@ -1,0 +1,101 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Jurados de examen{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Jurados de examen</h1>
+    {% if es_grupo_admin or es_grupo_secretaria %}
+        <a class="btn" href="{% url 'tesis:asignar_jurado' %}">Asignar al jurado</a>
+    {% endif %}
+</div>
+
+<form class="filtros" method="get">
+    <div class="flex-1">
+        <label>Tipo de examen</label>
+        <select name="tipo_examen">
+            <option value="">Todos</option>
+            <option value="GRADO" {% if request.GET.tipo_examen == 'GRADO' %}selected{% endif %}>Grado</option>
+            <option value="PREDOCTORAL" {% if request.GET.tipo_examen == 'PREDOCTORAL' %}selected{% endif %}>Predoctoral</option>
+        </select>
+    </div>
+    <div class="flex-1">
+        <label>Resultado</label>
+        <select name="resultado">
+            <option value="">Todos</option>
+            <option value="PENDIENTE" {% if request.GET.resultado == 'PENDIENTE' %}selected{% endif %}>Pendientes</option>
+            <option value="APROBADO" {% if request.GET.resultado == 'APROBADO' %}selected{% endif %}>Aprobados</option>
+            <option value="NO_APROBADO" {% if request.GET.resultado == 'NO_APROBADO' %}selected{% endif %}>No aprobados</option>
+        </select>
+    </div>
+    <div>
+        <button class="btn" type="submit">Filtrar</button>
+    </div>
+</form>
+
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Estudiante</th>
+            <th class="c">Tipo de examen</th>
+            <th>Profesor</th>
+            <th class="c">Rol</th>
+            <th>Fecha del examen</th>
+            <th class="c">Resultado</th>
+            <th class="c">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for obj in jurados %}
+        <tr>
+            <td>{{ obj.estudiante.persona.nombre_completo }}</td>
+            <td class="c">{{ obj.get_tipo_examen_display }}</td>
+            <td>{{ obj.profesor.get_grado_academico_display }} {{ obj.profesor.persona.nombre_completo }}</td>
+            <td class="c">{{ obj.get_rol_display }}</td>
+            <td>{{ obj.fecha_examen|default:"Por definir" }}</td>
+            <td class="c">
+                {% if obj.resultado == 'APROBADO' %}
+                    <span class="badge badge--ok">{{ obj.get_resultado_display }}</span>
+                {% elif obj.resultado == 'NO_APROBADO' %}
+                    <span class="badge badge--no">{{ obj.get_resultado_display }}</span>
+                {% else %}
+                    <span class="texto-aviso">{{ obj.get_resultado_display }}</span>
+                {% endif %}
+            </td>
+            <td class="c">
+                {% if es_grupo_admin or es_grupo_secretaria %}
+                <a class="accion accion--editar" href="{% url 'tesis:editar_jurado' obj.pk %}">Editar</a>
+                {% endif %}
+                {% if es_grupo_admin %}
+                <a class="accion accion--eliminar" href="{% url 'tesis:eliminar_jurado' obj.pk %}">Eliminar</a>
+                <a class="accion accion--ver" href="{% url 'tesis:resultado_jurado' obj.pk %}">Dictaminar grupo</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td class="c" colspan="7">No se encontraron registros.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+
+{% if is_paginated %}
+<div class="paginacion">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Anterior</a>
+    {% else %}
+        <span class="btn is-disabled">Anterior</span>
+    {% endif %}
+
+    <span class="fw-600">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Siguiente</a>
+    {% else %}
+        <span class="btn is-disabled">Siguiente</span>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Historial de cambios{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Historial de cambios</h1>
+</div>
+
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Usuario</th>
+            <th class="c">Acción</th>
+            <th>Módulo</th>
+            <th>Descripción</th>
+            <th class="c">IP</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reg in registros %}
+        <tr>
+            <td>{{ reg.fecha|date:"d/m/Y H:i" }}</td>
+            <td>{{ reg.usuario|default:"Sistema" }}</td>
+            <td class="c">
+                <span class="badge badge--accion-{{ reg.accion|lower }}">{{ reg.get_accion_display }}</span>
+            </td>
+            <td>{{ reg.modulo }}</td>
+            <td>
+                {{ reg.descripcion }}
+                {% if reg.datos.cambios %}
+                <details class="datos-eliminados">
+                    <summary>Ver cambios ({{ reg.datos.cambios|length }})</summary>
+                    <dl>
+                        {% for c in reg.datos.cambios %}
+                        <dt>{{ c.campo }}</dt><dd><span class="texto-sec">{{ c.antes }}</span> → <strong>{{ c.despues }}</strong></dd>
+                        {% endfor %}
+                    </dl>
+                </details>
+                {% elif reg.datos.campos %}
+                <details class="datos-eliminados">
+                    <summary>Ver datos del registro</summary>
+                    <dl>
+                        {% for campo, valor in reg.datos.campos.items %}
+                        <dt>{{ campo }}</dt><dd>{{ valor|default:"—" }}</dd>
+                        {% endfor %}
+                    </dl>
+                </details>
+                {% endif %}
+            </td>
+            <td class="c texto-sec">{{ reg.ip|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td class="c" colspan="6">No hay registros en el historial.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+
+{% if is_paginated %}
+<div class="paginacion">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Anterior</a>
+    {% else %}
+        <span class="btn is-disabled">Anterior</span>
+    {% endif %}
+
+    <span class="fw-600">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Siguiente</a>
+    {% else %}
+        <span class="btn is-disabled">Siguiente</span>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

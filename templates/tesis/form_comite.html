@@ -1,0 +1,42 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}{% if form.instance.pk %}Editar miembro del comité{% else %}Agregar al comité tutorial{% endif %}{% endblock %}
+
+{% block contenido %}
+<h1>{% if form.instance.pk %}Editar miembro del comité{% else %}Agregar al comité tutorial{% endif %}</h1>
+
+<div class="card card--estrecha">
+    
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            {% for field in form %}
+            <div>
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="ayuda">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                    <div class="campo-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="alerta alerta--peligro mt-2">
+                    {% for error in form.non_field_errors %}
+                        <p class="m-0">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <a class="btn btn--neutro" href="{% url 'tesis:lista_comite' %}">Cancelar</a>
+            <button class="btn" type="submit">Guardar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

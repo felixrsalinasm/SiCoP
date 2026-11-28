@@ -1,0 +1,75 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Detalle de la tesis{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Detalle de la tesis</h1>
+    <div>
+        {% if es_grupo_admin or es_grupo_secretaria %}
+        <a class="btn btn--secundario mr-2" href="{% url 'tesis:editar_tesis' tesis.pk %}">Editar</a>
+        {% endif %}
+        <a href="{% url 'tesis:lista_tesis' %}" class="btn btn--neutro">Volver a la lista</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2>{{ tesis.titulo }}</h2>
+    <div class="grid-2 mt-2">
+        <div><strong>Alumno:</strong> {{ tesis.alumno.persona.nombre_completo }}</div>
+        <div><strong>Programa:</strong> {{ tesis.programa }}</div>
+        <div><strong>Estado:</strong> {{ tesis.get_estado_display }}</div>
+        <div><strong>Fecha de registro:</strong> {{ tesis.fecha_registro|default:"—" }}</div>
+    </div>
+    {% if tesis.resumen %}
+    <div class="mt-2">
+        <strong>Resumen:</strong>
+        <p class="mt-1">{{ tesis.resumen }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<h3>Directores</h3>
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Profesor</th>
+            <th class="c">Tipo</th>
+            <th>Fecha de asignación</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for d in directores %}
+        <tr>
+            <td>{{ d.profesor.persona.nombre_completo }}</td>
+            <td class="c">{{ d.get_tipo_direccion_display }}</td>
+            <td>{{ d.fecha_asignacion|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td class="c" colspan="3">Sin directores asignados.</td></tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+
+<h3>Comité tutorial</h3>
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Profesor</th>
+            <th class="c">Rol</th>
+            <th>Fecha de asignación</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in comite %}
+        <tr>
+            <td>{{ c.profesor.persona.nombre_completo }}</td>
+            <td class="c">{{ c.rol|default:"—" }}</td>
+            <td>{{ c.fecha_asignacion|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td class="c" colspan="3">Sin comité asignado.</td></tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

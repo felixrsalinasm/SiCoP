@@ -1,0 +1,57 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Ficha del estudiante{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Ficha del estudiante</h1>
+    <div>
+        {% if es_grupo_admin or es_grupo_secretaria %}
+        <a class="btn btn--secundario" href="{% url 'personas:editar_estudiante' estudiante.pk %}">Editar</a>
+        {% endif %}
+        <a class="btn btn--neutro" href="{% url 'personas:lista_estudiantes' %}">Volver a la lista</a>
+    </div>
+</div>
+
+<div class="card grid-2">
+    <div><strong>Nombre completo:</strong> {{ estudiante.persona.nombre_completo }}</div>
+    <div><strong>Matrícula:</strong> {{ estudiante.matricula }}</div>
+    <div><strong>Programa:</strong> {{ estudiante.programa.nombre }}</div>
+    <div><strong>Generación:</strong> {{ estudiante.generacion }}</div>
+    <div><strong>Modalidad:</strong> {{ estudiante.get_modalidad_display }}</div>
+    <div><strong>Estado:</strong> 
+        <span class="badge badge--ok">
+            {{ estudiante.get_estado_display }}
+        </span>
+    </div>
+    <div><strong>Fecha de ingreso:</strong> {{ estudiante.fecha_ingreso|default:"—" }}</div>
+    <div><strong>Fecha de egreso:</strong> {{ estudiante.fecha_egreso|default:'No registrado' }}</div>
+    <div><strong>Correo electrónico:</strong> {{ estudiante.persona.email }}</div>
+</div>
+
+<h2>Directores de tesis activos</h2>
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Rol</th>
+            <th>Profesor</th>
+            <th>Fecha de asignación</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for dt in estudiante.direcciones_recibidas.all %}
+            {% if dt.activo %}
+            <tr>
+                <td>{% if dt.es_codirector %}Codirector{% else %}Director{% endif %}</td>
+                <td>{{ dt.profesor.persona.nombre_completo }}</td>
+                <td>{{ dt.fecha_asignacion|default:"—" }}</td>
+            </tr>
+            {% endif %}
+        {% empty %}
+        <tr>
+            <td class="c" colspan="3">Sin directores asignados.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

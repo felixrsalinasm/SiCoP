@@ -1,0 +1,32 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Iniciar sesión{% endblock %}
+
+{% block contenido %}
+<div class="login">
+    <div class="card">
+        <div class="login__marca">
+            <h1>Iniciar sesión</h1>
+            <p>Sistema de Coordinación de Posgrado</p>
+        </div>
+        <form method="post" action="{% url 'cuentas:login' %}">
+            {% csrf_token %}
+            {% if bloqueado %}
+                <div class="alerta alerta--error">Demasiados intentos fallidos. Por seguridad, espera {{ minutos_bloqueo }} minutos antes de volver a intentarlo.</div>
+            {% elif form.errors %}
+                <div class="alerta alerta--error">Usuario o contraseña incorrectos.</div>
+            {% endif %}
+            <div class="campo">
+                <label for="id_username">Usuario</label>
+                <input type="text" name="username" id="id_username" autocomplete="username" required autofocus>
+            </div>
+            <div class="campo">
+                <label for="id_password">Contraseña</label>
+                <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn--block mt-2">Entrar</button>
+            <p class="text-center mt-2 m-0"><a class="link" href="{% url 'cuentas:password_reset' %}">¿Olvidaste tu contraseña?</a></p>
+        </form>
+    </div>
+</div>
+{% endblock %}

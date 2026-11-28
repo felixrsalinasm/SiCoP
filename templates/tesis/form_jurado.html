@@ -1,0 +1,48 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}{% if form.instance.pk %}Editar miembro del jurado{% else %}Asignar profesor a jurado{% endif %}{% endblock %}
+
+{% block contenido %}
+<h1>{% if form.instance.pk %}Editar miembro del jurado{% else %}Asignar profesor a jurado{% endif %}</h1>
+
+<div class="card card--estrecha">
+    
+    {% if not form.instance.pk %}
+    <div class="alerta alerta--info">
+        <strong>Información importante:</strong><br>
+        El jurado se integra con cinco sinodales titulares y un suplente (arts. 96 y 97 del Reglamento de Estudios de Posgrado del IPN). En los exámenes de doctorado y predoctorales, los sinodales deben tener el grado de doctor; en los de maestría, el de maestro o doctor (art. 100). La dispensa de grado de un sinodal externo requiere autorización de la Secretaría de Investigación y Posgrado (art. 101).
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            {% for field in form %}
+            <div>
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="ayuda">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                    <div class="campo-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="alerta alerta--peligro mt-2">
+                    {% for error in form.non_field_errors %}
+                        <p class="m-0">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <a class="btn btn--neutro" href="{% url 'tesis:lista_jurado' %}">Cancelar</a>
+            <button class="btn" type="submit">Guardar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

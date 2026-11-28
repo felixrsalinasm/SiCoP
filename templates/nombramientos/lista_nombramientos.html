@@ -1,0 +1,105 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Nombramientos{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Nombramientos</h1>
+    <div>
+        {% if es_grupo_admin %}
+            <a class="btn btn--neutro mr-2" href="{% url 'nombramientos:exportar_nombramientos_csv' %}">Exportar CSV</a>
+        {% endif %}
+        {% if es_grupo_admin or es_grupo_secretaria %}
+            <a class="btn" href="{% url 'nombramientos:crear_nombramiento' %}">Nuevo nombramiento</a>
+        {% endif %}
+    </div>
+</div>
+
+<form class="filtros" method="get">
+    <div class="flex-1">
+        <label>Origen</label>
+        <select name="origen">
+            <option value="">Todos</option>
+            <option value="IPN" {% if request.GET.origen == 'IPN' %}selected{% endif %}>IPN</option>
+            <option value="CONAHCYT" {% if request.GET.origen == 'CONAHCYT' %}selected{% endif %}>CONAHCYT</option>
+            <option value="EXTERNO" {% if request.GET.origen == 'EXTERNO' %}selected{% endif %}>EXTERNO</option>
+        </select>
+    </div>
+    <div class="flex-1">
+        <label>Estado</label>
+        <select name="estado">
+            <option value="">Todos</option>
+            <option value="vigente" {% if request.GET.estado == 'vigente' %}selected{% endif %}>Vigentes</option>
+            <option value="vencido" {% if request.GET.estado == 'vencido' %}selected{% endif %}>Vencidos</option>
+        </select>
+    </div>
+    <div>
+        <button class="btn" type="submit">Filtrar</button>
+    </div>
+</form>
+
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Clave</th>
+            <th>Tipo</th>
+            <th class="c">Origen</th>
+            <th>Fecha de emisión</th>
+            <th>Vencimiento</th>
+            <th class="c">Vigente</th>
+            <th class="c">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for nomb in nombramientos %}
+        <tr>
+            <td>{{ nomb.clave }}</td>
+            <td>{{ nomb.tipo.nombramiento }}</td>
+            <td class="c">{{ nomb.tipo.get_origen_display }}</td>
+            <td>{{ nomb.fecha_emision|default:"—" }}</td>
+            <td>{{ nomb.fecha_vencimiento|default:"—" }}</td>
+            <td class="c">
+                {% if nomb.esta_vigente %}
+                    <span class="badge badge--ok">✓ Sí</span>
+                {% else %}
+                    <span class="badge badge--no">✗ No</span>
+                {% endif %}
+            </td>
+            <td class="c">
+                <a class="accion accion--ver" href="{% url 'nombramientos:detalle_nombramiento' nomb.pk %}">Ver</a>
+                {% if es_grupo_admin or es_grupo_secretaria %}
+                <a class="accion accion--editar" href="{% url 'nombramientos:editar_nombramiento' nomb.pk %}">Editar</a>
+                {% endif %}
+                {% if es_grupo_admin %}
+                <a class="accion accion--eliminar" href="{% url 'nombramientos:eliminar_nombramiento' nomb.pk %}">Eliminar</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td class="c" colspan="7">No se encontraron nombramientos con esos filtros.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+
+
+{% if is_paginated %}
+<div class="paginacion">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Anterior</a>
+    {% else %}
+        <span class="btn is-disabled">Anterior</span>
+    {% endif %}
+
+    <span class="fw-600">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Siguiente</a>
+    {% else %}
+        <span class="btn is-disabled">Siguiente</span>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}{% if form.instance.pk %}Editar tesis{% else %}Registrar tesis{% endif %}{% endblock %}
+
+{% block contenido %}
+<h1>{% if form.instance.pk %}Editar tesis{% else %}Registrar tesis{% endif %}</h1>
+
+<form class="card card--estrecha" method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="alerta alerta--error">
+        {% for error in form.non_field_errors %}
+        <p class="m-0">{{ error }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% for field in form %}
+    <div class="campo">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}
+        <div class="campo-error">{{ error }}</div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+    <div class="form-actions">
+        <a class="btn btn--neutro" href="{% url 'tesis:lista_tesis' %}">Cancelar</a>
+        <button type="submit" class="btn">Guardar</button>
+    </div>
+</form>
+{% endblock %}

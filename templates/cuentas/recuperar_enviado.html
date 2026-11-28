@@ -1,0 +1,14 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Revisa tu correo{% endblock %}
+
+{% block contenido %}
+<div class="login">
+    <div class="card text-center">
+        <h1>Revisa tu correo</h1>
+        <p>Si el correo está registrado, recibirás un enlace para crear una nueva contraseña. El enlace vale 2 horas.</p>
+        <p class="texto-sec">Si no llega en unos minutos, revisa la carpeta de correo no deseado.</p>
+        <a class="btn mt-2" href="{% url 'cuentas:login' %}">Volver a iniciar sesión</a>
+    </div>
+</div>
+{% endblock %}

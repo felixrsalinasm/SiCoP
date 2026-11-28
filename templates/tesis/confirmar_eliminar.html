@@ -1,0 +1,40 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}{% if es_baja %}Confirmar baja{% else %}Confirmar eliminación{% endif %}{% endblock %}
+
+{% block contenido %}
+<div class="centrado">
+    <div class="card card--chica text-center">
+        {% if es_baja %}
+            <h2>Confirmar baja</h2>
+            {% if ya_inactivo %}
+                <p><strong>{{ object }}</strong> ya está dado de baja.</p>
+                <div class="fila fila--centro mt-2">
+                    <a class="btn btn--neutro" href="javascript:history.back()">Volver</a>
+                </div>
+            {% else %}
+                <p>¿Seguro que deseas dar de baja a <strong>{{ object }}</strong>?</p>
+                <p class="texto-sec mb-4">El registro no se borra: queda inactivo y su información se conserva en el sistema.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="fila fila--centro">
+                        <a class="btn btn--neutro" href="javascript:history.back()">Cancelar</a>
+                        <button class="btn btn--peligro" type="submit">Dar de baja</button>
+                    </div>
+                </form>
+            {% endif %}
+        {% else %}
+            <h2>Confirmar eliminación</h2>
+            <p>¿Seguro que deseas eliminar <strong>{{ object }}</strong>?</p>
+            <p class="texto-sec mb-4">El registro se borrará del sistema. Una copia de sus datos quedará en el historial de cambios.</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="fila fila--centro">
+                    <a class="btn btn--neutro" href="javascript:history.back()">Cancelar</a>
+                    <button class="btn btn--peligro" type="submit">Eliminar</button>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

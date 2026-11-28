@@ -1,0 +1,120 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Inicio{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <div class="page-header__texto">
+        <h1>Bienvenido, {{ nombre_mostrar }}</h1>
+        <p class="subtitulo m-0">Rol actual: {{ user.get_rol_display }}</p>
+        {% if programas_coordinados is not None %}
+        <p class="subtitulo m-0">
+            {% if programas_coordinados %}Programa{{ programas_coordinados|length|pluralize }} que coordinas:
+                {% for p in programas_coordinados %}{{ p.siglas }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            {% else %}No tienes un programa asignado como coordinador; pide al administrador del sistema que registre tu coordinación.{% endif %}
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="grid-auto grid-stats">
+    <div class="stat stat--1">
+        <h2>{{ total_profesores_activos }}</h2>
+        <p>Profesores activos</p>
+    </div>
+    <div class="stat stat--2">
+        <h2>{{ total_nombramientos_vigentes }}</h2>
+        <p>Nombramientos vigentes</p>
+    </div>
+    <div class="stat stat--3">
+        <h2>{{ total_directores_activos }}</h2>
+        <p>Directores de tesis</p>
+    </div>
+</div>
+
+{% if mostrar_avisos %}
+<a class="aviso-panel{% if avisos_nombramientos or avisos_plazos %} aviso-panel--activo{% endif %}" href="{% url 'cuentas:avisos' %}">
+    {% if avisos_nombramientos or avisos_plazos %}
+        <strong>Avisos:</strong>
+        {% if avisos_nombramientos %}{{ avisos_nombramientos }} nombramiento{{ avisos_nombramientos|pluralize }} por vencer{% if avisos_plazos %} y {% endif %}{% endif %}{% if avisos_plazos %}{{ avisos_plazos }} alumno{{ avisos_plazos|pluralize }} cerca o fuera del plazo máximo{% endif %}.
+        <span class="aviso-panel__ver">Ver avisos →</span>
+    {% else %}
+        Sin avisos pendientes: no hay nombramientos por vencer ni alumnos cerca del plazo máximo.
+    {% endif %}
+</a>
+{% endif %}
+
+<div class="card">
+    <h3>Estudiantes activos por programa</h3>
+    <div class="tabla-scroll m-0">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Programa</th>
+                    <th class="c">Estudiantes activos</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prog in programas_estudiantes %}
+                <tr>
+                    <td class="fw-600">{{ prog.siglas }}</td>
+                    <td class="c">{{ prog.estudiantes_activos }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="2" class="c texto-sec">No hay alumnos activos actualmente.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="grid-auto">
+    {% if es_grupo_admin or es_grupo_secretaria or es_grupo_coordinador %}
+    <div class="card modulo">
+        <h3><a href="{% if es_grupo_admin or es_grupo_secretaria %}{% url 'personas:lista_personas' %}{% else %}{% url 'personas:lista_profesores' %}{% endif %}">Personas</a></h3>
+        <p>Gestión general de personas.</p>
+        <div class="modulo__enlaces">
+            <a href="{% url 'personas:lista_profesores' %}">Profesores</a>
+            <a href="{% url 'personas:lista_estudiantes' %}">Estudiantes</a>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if es_grupo_admin or es_grupo_coordinador %}
+    <div class="card modulo">
+        <h3><a href="{% url 'programas:lista_programas' %}">Programas</a></h3>
+        <p>Gestión de programas, laboratorios y coordinadores.</p>
+        <div class="modulo__enlaces">
+            <a href="{% url 'programas:lista_laboratorios' %}">Laboratorios</a>
+            <a href="{% url 'programas:lista_coordinadores' %}">Coordinadores</a>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if es_grupo_admin or es_grupo_secretaria or es_grupo_coordinador %}
+    <div class="card modulo">
+        <h3><a href="{% url 'nombramientos:lista_nombramientos' %}">Nombramientos</a></h3>
+        <p>Gestión de nombramientos.</p>
+        {% if es_grupo_admin %}
+        <div class="modulo__enlaces">
+            <a href="{% url 'nombramientos:lista_tipos' %}">Catálogo de tipos</a>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if es_grupo_admin or es_grupo_secretaria or es_grupo_coordinador %}
+    <div class="card modulo">
+        <h3><a href="{% url 'tesis:lista_tesis' %}">Tesis</a></h3>
+        <p>Directores, comités tutoriales y jurados de examen.</p>
+        <div class="modulo__enlaces">
+            <a href="{% url 'tesis:lista_directores' %}">Directores</a>
+            <a href="{% url 'tesis:lista_comite' %}">Comités tutoriales</a>
+            <a href="{% url 'tesis:lista_jurado' %}">Jurados de examen</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Detalle del nombramiento{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Detalle del nombramiento</h1>
+    <div>
+        {% if es_grupo_admin or es_grupo_secretaria %}
+        <a class="btn btn--secundario" href="{% url 'nombramientos:editar_nombramiento' nombramiento.pk %}">Editar</a>
+        {% endif %}
+        <a class="btn btn--neutro" href="{% url 'nombramientos:lista_nombramientos' %}">Volver a la lista</a>
+    </div>
+</div>
+
+<div class="card grid-2">
+    <div><strong>Clave:</strong> {{ nombramiento.clave }}</div>
+    <div><strong>Tipo:</strong> {{ nombramiento.tipo.nombramiento }} ({{ nombramiento.tipo.get_origen_display }})</div>
+    <div><strong>Fecha de emisión:</strong> {{ nombramiento.fecha_emision|default:"—" }}</div>
+    <div><strong>Fecha de vencimiento:</strong> {{ nombramiento.fecha_vencimiento|default:"—" }}</div>
+    <div><strong>Vigente:</strong> 
+        {% if nombramiento.esta_vigente %}
+            <span class="badge badge--ok">Sí</span>
+        {% else %}
+            <span class="badge badge--no">No</span>
+        {% endif %}
+    </div>
+    <div><strong>Archivo cargado:</strong> 
+        {% if nombramiento.archivo %}
+            <a class="link" href="{% url 'nombramientos:archivo_nombramiento' nombramiento.pk %}" target="_blank">Descargar archivo adjunto</a>
+        {% else %}
+            <span class="texto-sec">Ninguno</span>
+        {% endif %}
+    </div>
+    <div class="span-todo"><strong>Observaciones:</strong> <br> {{ nombramiento.observaciones|default:'Ninguna' }}</div>
+</div>
+
+<div class="grid-2">
+    <div>
+        <div class="section-header">
+            <h2>Profesores asociados</h2>
+            {% if es_grupo_admin or es_grupo_secretaria %}
+            <a class="btn" href="{% url 'nombramientos:asignar_profesor' %}?nomb={{ nombramiento.pk }}">Vincular profesor</a>
+            {% endif %}
+        </div>
+        <div class="tabla-scroll"><table class="tabla">
+            <thead>
+                <tr>
+                    <th>Profesor</th>
+                    {% if es_grupo_admin %}
+                    <th class="c">Acción</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for asignacion in nombramiento.nombramientos_profesor.all %}
+                <tr>
+                    <td>
+                        {{ asignacion.profesor.get_grado_academico_display }} {{ asignacion.profesor.persona.nombre_completo }}
+                    </td>
+                    {% if es_grupo_admin %}
+                    <td class="c">
+                        <form class="inline" method="post" action="{% url 'nombramientos:eliminar_nombramiento_profesor' asignacion.pk %}">
+                            {% csrf_token %}
+                            <button class="btn-link btn-link--peligro" type="submit">Desvincular</button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td class="c" colspan="2">No hay profesores asignados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table></div>
+    </div>
+
+    <div>
+        <div class="section-header">
+            <h2>Programas asociados</h2>
+            {% if es_grupo_admin %}
+            <a class="btn" href="{% url 'nombramientos:asignar_programa' %}?nomb={{ nombramiento.pk }}">Vincular programa</a>
+            {% endif %}
+        </div>
+        <div class="tabla-scroll"><table class="tabla">
+            <thead>
+                <tr>
+                    <th>Programa</th>
+                    {% if es_grupo_admin %}
+                    <th class="c">Acción</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for asignacion in nombramiento.programas_nombramiento.all %}
+                <tr>
+                    <td>
+                        {{ asignacion.programa.siglas }} — {{ asignacion.programa.nombre }}
+                    </td>
+                    {% if es_grupo_admin %}
+                    <td class="c">
+                        <form class="inline" method="post" action="{% url 'nombramientos:eliminar_nombramiento_programa' asignacion.pk %}">
+                            {% csrf_token %}
+                            <button class="btn-link btn-link--peligro" type="submit">Desvincular</button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td class="c" colspan="2">No hay programas asignados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table></div>
+    </div>
+</div>
+{% endblock %}

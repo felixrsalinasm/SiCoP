@@ -1,0 +1,86 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Directores de tesis{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Directores de tesis</h1>
+    {% if es_grupo_admin or es_grupo_secretaria %}
+        <a class="btn" href="{% url 'tesis:asignar_director' %}">Asignar director</a>
+    {% endif %}
+</div>
+
+<form class="filtros" method="get">
+    <div class="flex-1">
+        <label>Estado</label>
+        <select name="estado">
+            <option value="">Todos</option>
+            <option value="activo" {% if request.GET.estado == 'activo' %}selected{% endif %}>Activos</option>
+            <option value="inactivo" {% if request.GET.estado == 'inactivo' %}selected{% endif %}>Inactivos</option>
+        </select>
+    </div>
+    <div>
+        <button class="btn" type="submit">Filtrar</button>
+    </div>
+</form>
+
+
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Tesis</th>
+            <th>Director</th>
+            <th class="c">Tipo</th>
+            <th>Fecha de asignación</th>
+            <th class="c">Activo</th>
+            <th class="c">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for obj in directores %}
+        <tr>
+            <td>{{ obj.tesis.titulo|default:"—"|truncatechars:40 }}</td>
+            <td>{{ obj.profesor.persona.nombre_completo }}</td>
+            <td class="c">{{ obj.get_tipo_direccion_display }}</td>
+            <td>{{ obj.fecha_asignacion|default:"—" }}</td>
+            <td class="c">
+                {% if obj.activo %}
+                    <span class="badge badge--ok">Si</span>
+                {% else %}
+                    <span class="badge badge--no">No</span>
+                {% endif %}
+            </td>
+            <td class="c">
+                {% if es_grupo_admin or es_grupo_secretaria %}
+                <a class="accion accion--editar" href="{% url 'tesis:editar_director' obj.pk %}">Editar</a>
+                {% endif %}
+                {% if es_grupo_admin %}
+                {% if obj.activo %}<a class="accion accion--eliminar" href="{% url 'tesis:eliminar_director' obj.pk %}">Dar de baja</a>{% endif %}
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td class="c" colspan="6">No se encontraron registros.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+
+{% if is_paginated %}
+<div class="paginacion">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Anterior</a>
+    {% else %}
+        <span class="btn is-disabled">Anterior</span>
+    {% endif %}
+    <span class="fw-600">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Siguiente</a>
+    {% else %}
+        <span class="btn is-disabled">Siguiente</span>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

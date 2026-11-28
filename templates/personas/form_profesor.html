@@ -1,0 +1,76 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}{% if es_edicion %}Editar profesor{% else %}Nuevo profesor{% endif %}{% endblock %}
+
+{% block contenido %}
+<h1>{% if es_edicion %}Editar profesor{% else %}Nuevo profesor{% endif %}</h1>
+
+{% if not es_edicion and not persona and not email_busqueda %}
+<div class="card card--estrecha">
+    <p>Para registrar un profesor, primero ingresa su correo electrónico para verificar si ya existe en la base de datos.</p>
+    <form method="get">
+        <div class="fila">
+            <input type="email" name="email" required placeholder="correo@ejemplo.com">
+            <button type="submit" class="btn">Continuar</button>
+        </div>
+    </form>
+</div>
+{% else %}
+
+<div class="card card--media">
+    {% if persona and not es_edicion %}
+        <div class="alerta alerta--peligro">
+            La persona ya existe. Solo debes llenar los datos complementarios del profesor.
+        </div>
+    {% elif not persona and not es_edicion %}
+        <div class="alerta alerta--info">
+            La persona no existe. Por favor, llena todos los datos.
+        </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="email_busqueda" value="{{ email_busqueda }}">
+
+        <div class="grid-2">
+            <div>
+                <h3 class="seccion-titulo">Datos personales</h3>
+                
+                {{ form_persona.non_field_errors }}
+                {% for field in form_persona %}
+                <div class="campo">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small class="ayuda">{{ field.help_text }}</small>{% endif %}
+                    {% for error in field.errors %}
+                        <div class="campo-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div>
+                <h3 class="seccion-titulo">Datos del profesor</h3>
+                
+                {{ form_profesor.non_field_errors }}
+                {% for field in form_profesor %}
+                <div class="campo">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small class="ayuda">{{ field.help_text }}</small>{% endif %}
+                    {% for error in field.errors %}
+                        <div class="campo-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a class="btn btn--neutro" href="{% url 'personas:lista_profesores' %}">Cancelar</a>
+            <button type="submit" class="btn">Guardar</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

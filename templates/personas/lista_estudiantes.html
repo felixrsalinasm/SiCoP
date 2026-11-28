@@ -1,0 +1,114 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Estudiantes{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Estudiantes</h1>
+    <div>
+        {% if es_grupo_admin or es_grupo_secretaria %}
+            <a class="btn btn--neutro mr-2" href="{% url 'personas:exportar_estudiantes_csv' %}">Exportar CSV</a>
+        {% endif %}
+        {% if es_grupo_admin or es_grupo_secretaria %}
+            <a class="btn" href="{% url 'personas:crear_estudiante' %}">Nuevo estudiante</a>
+        {% endif %}
+    </div>
+</div>
+
+<form class="filtros" method="get">
+    <div class="flex-1">
+        <label>Buscar</label>
+        <input type="text" name="q" placeholder="Matrícula o nombre" value="{{ request.GET.q|default:'' }}">
+    </div>
+    <div class="flex-1">
+        <label>Programa</label>
+        <select name="programa">
+            <option value="">Todos</option>
+            {% for prog in programas %}
+                <option value="{{ prog.id }}" {% if request.GET.programa == prog.id|stringformat:"s" %}selected{% endif %}>{{ prog.siglas }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="flex-1">
+        <label>Estado</label>
+        <select name="estado">
+            <option value="">Todos</option>
+            {% for v, l in estados %}
+                <option value="{{ v }}" {% if request.GET.estado == v %}selected{% endif %}>{{ l }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <button class="btn" type="submit">Filtrar</button>
+    </div>
+</form>
+
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Matrícula</th>
+            <th>Nombre completo</th>
+            <th class="c">Programa</th>
+            <th class="c">Generación</th>
+            <th class="c">Modalidad</th>
+            <th class="c">Estado</th>
+            <th class="c">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for est in estudiantes %}
+        <tr>
+            <td>{{ est.matricula }}</td>
+            <td>{{ est.persona.nombre_completo }}</td>
+            <td class="c">{{ est.programa.siglas }}</td>
+            <td class="c">{{ est.generacion }}</td>
+            <td class="c">{{ est.get_modalidad_display }}</td>
+            <td class="c">
+                <span class="badge badge--{{ est.estado|lower }}">
+                    {{ est.get_estado_display }}
+                </span>
+            </td>
+            <td class="c">
+                <a class="accion accion--ver" href="{% url 'personas:detalle_estudiante' est.pk %}">Ver</a>
+                {% if es_grupo_admin or es_grupo_secretaria %}
+                <a class="accion accion--editar" href="{% url 'personas:editar_estudiante' est.pk %}">Editar</a>
+                {% endif %}
+                {% if est.estado == 'ACTIVO' and es_grupo_admin or est.estado == 'ACTIVO' and es_grupo_coordinador %}
+                <form class="inline" method="post" action="{% url 'personas:baja_temporal_estudiante' est.pk %}">
+                    {% csrf_token %}
+                    <button class="btn-link btn-link--peligro" type="submit">Baja temporal</button>
+                </form>
+                {% endif %}
+                {% if es_grupo_admin %}
+                {% if est.estado == 'ACTIVO' or est.estado == 'BAJA_TEMPORAL' %}<a class="accion accion--eliminar" href="{% url 'personas:eliminar_estudiante' est.pk %}">Baja definitiva</a>{% endif %}
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td class="c" colspan="7">No se encontraron estudiantes con esos filtros.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+
+
+{% if is_paginated %}
+<div class="paginacion">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Anterior</a>
+    {% else %}
+        <span class="btn is-disabled">Anterior</span>
+    {% endif %}
+
+    <span class="fw-600">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Siguiente</a>
+    {% else %}
+        <span class="btn is-disabled">Siguiente</span>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

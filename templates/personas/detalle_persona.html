@@ -1,0 +1,62 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Detalle de la persona{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Detalle de la persona</h1>
+    <div>
+        {% if es_grupo_admin or es_grupo_secretaria %}
+        <a class="btn btn--secundario" href="{% url 'personas:editar_persona' persona.pk %}">Editar</a>
+        {% endif %}
+        {% if es_grupo_admin and not es_profesor and not es_estudiante %}
+        <a class="btn btn--peligro" href="{% url 'personas:eliminar_persona' persona.pk %}">Eliminar</a>
+        {% endif %}
+        <a class="btn btn--neutro" href="{% url 'personas:lista_personas' %}">Volver</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Datos personales</h2>
+    <div class="grid-2">
+        <div><strong>Nombre completo:</strong> {{ persona.nombre_completo }}</div>
+        <div><strong>Correo electrónico:</strong> {{ persona.email }}</div>
+        <div><strong>RFC:</strong> {{ persona.rfc|default:'No registrado' }}</div>
+        <div><strong>CURP:</strong> {{ persona.curp|default:'No registrado' }}</div>
+        <div><strong>CVU:</strong> {{ persona.cvu|default:'No registrado' }}</div>
+        <div><strong>Teléfono:</strong> {{ persona.telefono|default:'No registrado' }}</div>
+        <div><strong>Género:</strong> {{ persona.get_genero_display|default:'No registrado' }}</div>
+        <div><strong>Fecha de nacimiento:</strong> {{ persona.fecha_nacimiento|default:'No registrado' }}</div>
+    </div>
+</div>
+
+{% if es_profesor %}
+<div class="card">
+    <h2 class="seccion-titulo">Datos como profesor</h2>
+    <div class="grid-2">
+        <div><strong>Grado:</strong> {{ persona.profesor.get_grado_academico_display }}</div>
+        <div><strong>Laboratorio:</strong> {{ persona.profesor.laboratorio|default:'Ninguno' }}</div>
+        <div><strong>Activo:</strong> {% if persona.profesor.activo %}Sí{% else %}No{% endif %}</div>
+        <div><strong>Alumnos activos:</strong> {{ persona.profesor.total_alumnos_activos }}</div>
+        <div class="span-todo mt-2">
+            <a class="btn btn--neutro" href="{% url 'personas:detalle_profesor' persona.profesor.pk %}">Ver ficha completa de profesor</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if es_estudiante %}
+<div class="card">
+    <h2 class="seccion-titulo">Datos como estudiante</h2>
+    <div class="grid-2">
+        <div><strong>Matrícula:</strong> {{ persona.estudiante.matricula }}</div>
+        <div><strong>Programa:</strong> {{ persona.estudiante.programa.siglas }}</div>
+        <div><strong>Estado:</strong> {{ persona.estudiante.get_estado_display }}</div>
+        <div><strong>Generación:</strong> {{ persona.estudiante.generacion }}</div>
+        <div class="span-todo mt-2">
+            <a class="btn btn--neutro" href="{% url 'personas:detalle_estudiante' persona.estudiante.pk %}">Ver ficha completa de estudiante</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

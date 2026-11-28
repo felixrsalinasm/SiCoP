@@ -1,0 +1,71 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  desarrollo:
+    name: SQLite · Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    env:
+      SECRET_KEY: clave-solo-para-pruebas
+      DEBUG: "True"
+      ALLOWED_HOSTS: 127.0.0.1,localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Revisar configuración
+        run: python manage.py check
+      - name: Verificar que no falten migraciones
+        run: python manage.py makemigrations --check --dry-run
+      - name: Ejecutar pruebas
+        run: python manage.py test apps
+
+  produccion:
+    name: PostgreSQL · configuración de producción
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sicop
+          POSTGRES_PASSWORD: sicop
+          POSTGRES_DB: sicop
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sicop"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SECRET_KEY: clave-de-ci-larga-y-aleatoria-0123456789-abcdefghijklmnopqrstuvwxyz
+      DEBUG: "False"
+      ALLOWED_HOSTS: 127.0.0.1,localhost,testserver
+      DATABASE_URL: postgres://sicop:sicop@localhost:5432/sicop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Revisar configuración de seguridad
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: Migrar base de datos PostgreSQL
+        run: python manage.py migrate --noinput
+      - name: Recolectar archivos estáticos
+        run: python manage.py collectstatic --noinput
+      - name: Ejecutar pruebas
+        run: python manage.py test apps

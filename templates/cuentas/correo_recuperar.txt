@@ -1,0 +1,11 @@
+{% autoescape off %}Hola, {{ user.get_full_name|default:user.get_username }}:
+
+Recibimos una solicitud para restablecer tu contraseña del Sistema de Coordinación de Posgrado del CIC-IPN.
+
+Para crear una nueva, abre este enlace (vale 2 horas):
+{{ protocol }}://{{ domain }}{% url 'cuentas:password_reset_confirm' uidb64=uid token=token %}
+
+Tu usuario es: {{ user.get_username }}
+
+Si no lo solicitaste, ignora este correo; tu contraseña no cambiará.
+{% endautoescape %}

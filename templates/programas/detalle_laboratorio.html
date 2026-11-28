@@ -1,0 +1,54 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Ficha del laboratorio{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Ficha del laboratorio</h1>
+    <div>
+        {% if es_grupo_admin %}
+        <a class="btn btn--secundario" href="{% url 'programas:editar_laboratorio' laboratorio.pk %}">Editar</a>
+        {% endif %}
+        <a class="btn btn--neutro" href="{% url 'programas:lista_laboratorios' %}">Volver a la lista</a>
+    </div>
+</div>
+
+<div class="card grid-2">
+    <div><strong>Nombre:</strong> {{ laboratorio.nombre }}</div>
+    <div><strong>Siglas:</strong> {{ laboratorio.siglas }}</div>
+    <div class="span-todo">
+        <strong>Jefe de laboratorio:</strong> 
+        {% if laboratorio.jefe %}
+            {{ laboratorio.jefe.get_grado_academico_display }} {{ laboratorio.jefe.persona.nombre_completo }}
+        {% else %}
+            Sin asignar
+        {% endif %}
+    </div>
+</div>
+
+<h2>Profesores asignados</h2>
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Grado</th>
+            <th>Nombre completo</th>
+            <th class="c">¿Externo?</th>
+            <th class="c">¿Activo?</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for prof in laboratorio.profesores_asignados.all %}
+        <tr>
+            <td>{{ prof.get_grado_academico_display }}</td>
+            <td>{{ prof.persona.nombre_completo }}</td>
+            <td class="c">{% if prof.es_externo %}Sí{% else %}No{% endif %}</td>
+            <td class="c">{% if prof.activo %}Sí{% else %}No{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td class="c" colspan="4">Este laboratorio no cuenta con profesores asignados.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

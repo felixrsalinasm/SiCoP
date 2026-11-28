@@ -1,0 +1,55 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Registrar resultados del jurado{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Registrar resultados del jurado</h1>
+    <a class="btn btn--neutro" href="{% url 'tesis:lista_jurado' %}">Volver a la lista</a>
+</div>
+
+<div class="card">
+    <h3>{{ referencia.estudiante.persona.nombre_completo }}</h3>
+    <p>Tipo de examen: <strong>{{ referencia.get_tipo_examen_display }}</strong></p>
+    
+    <div class="nota nota--exito mt-2">
+        <strong>Nota:</strong> Si todos los miembros registran resultado APROBADO, el estudiante será marcado como EGRESADO automáticamente.
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <div class="tabla-scroll"><table class="tabla">
+        <thead>
+            <tr>
+                <th>Profesor</th>
+                <th class="c">Rol</th>
+                <th class="c">Resultado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for miembro in grupo %}
+            <tr>
+                <td>{{ miembro.profesor.get_grado_academico_display }} {{ miembro.profesor.persona.nombre_completo }}</td>
+                <td class="c">{{ miembro.get_rol_display }}</td>
+                <td class="c">
+                    <select name="resultado_{{ miembro.pk }}">
+                        <option value="PENDIENTE" {% if miembro.resultado == 'PENDIENTE' %}selected{% endif %}>Pendiente</option>
+                        <option value="APROBADO" {% if miembro.resultado == 'APROBADO' %}selected{% endif %}>Aprobado</option>
+                        <option value="NO_APROBADO" {% if miembro.resultado == 'NO_APROBADO' %}selected{% endif %}>No aprobado</option>
+                    </select>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td class="c" colspan="3">No hay miembros registrados para este jurado.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+
+    <div class="text-right">
+        <button class="btn" type="submit">Registrar resultados</button>
+    </div>
+</form>
+{% endblock %}

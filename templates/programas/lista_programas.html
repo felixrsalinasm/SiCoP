@@ -1,0 +1,80 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Programas{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Programas</h1>
+    {% if es_grupo_admin %}
+        <a class="btn" href="{% url 'programas:crear_programa' %}">Nuevo programa</a>
+    {% endif %}
+</div>
+
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Siglas</th>
+            <th>Nombre</th>
+            <th class="c">Nivel</th>
+            <th>Coordinador actual</th>
+            <th class="c">Alumnos activos</th>
+            <th class="c">Activo</th>
+            <th class="c">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for prog in programas %}
+        <tr>
+            <td><strong>{{ prog.siglas }}</strong></td>
+            <td>{{ prog.nombre }}</td>
+            <td class="c">{{ prog.get_nivel_display }}</td>
+            <td>
+                {% with current=prog.historial_coordinadores.all|first %}
+                    {% if current and current.es_actual %}
+                        {{ current.profesor.get_grado_academico_display }} {{ current.profesor.persona.nombre_completo }}
+                    {% else %}
+                        <span class="texto-sec">Sin asignar</span>
+                    {% endif %}
+                {% endwith %}
+            </td>
+            <td class="c">
+                {{ prog.estudiantes.count }}
+            </td>
+            <td class="c">
+                {% if prog.activo %}<span class="badge badge--ok">Sí</span>{% else %}<span class="texto-peligro">No</span>{% endif %}
+            </td>
+            <td class="c">
+                <a class="accion accion--ver" href="{% url 'programas:detalle_programa' prog.pk %}">Ver</a>
+                {% if es_grupo_admin %}
+                <a class="accion accion--editar" href="{% url 'programas:editar_programa' prog.pk %}">Editar</a>
+                {% if prog.activo %}<a class="accion accion--eliminar" href="{% url 'programas:eliminar_programa' prog.pk %}">Dar de baja</a>{% endif %}
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td class="c" colspan="7">No hay programas registrados.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+
+{% if is_paginated %}
+<div class="paginacion">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Anterior</a>
+    {% else %}
+        <span class="btn is-disabled">Anterior</span>
+    {% endif %}
+
+    <span class="fw-600">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Siguiente</a>
+    {% else %}
+        <span class="btn is-disabled">Siguiente</span>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

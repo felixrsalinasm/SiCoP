@@ -1,0 +1,31 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Nueva contraseña{% endblock %}
+
+{% block contenido %}
+<div class="login">
+    <div class="card">
+        {% if validlink %}
+        <div class="login__marca">
+            <h1>Nueva contraseña</h1>
+        </div>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="campo">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="ayuda">{{ field.help_text|safe }}</small>{% endif %}
+                {% for error in field.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn--block mt-2">Guardar contraseña</button>
+        </form>
+        {% else %}
+        <h1 class="text-center">Enlace no válido</h1>
+        <p class="text-center">El enlace ya se usó o venció. Solicita uno nuevo.</p>
+        <a class="btn btn--block mt-2" href="{% url 'cuentas:password_reset' %}">Solicitar otro enlace</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

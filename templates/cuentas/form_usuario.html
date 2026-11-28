@@ -1,0 +1,28 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}{% if usuario_editado %}Editar usuario{% else %}Nuevo usuario{% endif %}{% endblock %}
+
+{% block contenido %}
+<h1>{% if usuario_editado %}Editar usuario: {{ usuario_editado.username }}{% else %}Nuevo usuario{% endif %}</h1>
+
+<form class="card card--estrecha" method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="alerta alerta--error">
+        {% for error in form.non_field_errors %}<p class="m-0">{{ error }}</p>{% endfor %}
+    </div>
+    {% endif %}
+    {% for field in form %}
+    <div class="campo">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<small class="ayuda">{{ field.help_text|safe }}</small>{% endif %}
+        {% for error in field.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="form-actions">
+        <a class="btn btn--neutro" href="{% url 'cuentas:lista_usuarios' %}">Cancelar</a>
+        <button class="btn" type="submit">Guardar</button>
+    </div>
+</form>
+{% endblock %}

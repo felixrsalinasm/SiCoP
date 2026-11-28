@@ -1,0 +1,15 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+db.sqlite3
+.env
+*.log
+*.txt
+!requirements.txt
+!templates/**/*.txt
+testoutput*
+testerrors*
+media/
+.DS_Store
+staticfiles/

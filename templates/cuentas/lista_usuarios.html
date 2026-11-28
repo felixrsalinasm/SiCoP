@@ -1,0 +1,91 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Usuarios{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Usuarios</h1>
+    <div>
+        <a class="btn" href="{% url 'cuentas:crear_usuario' %}">Nuevo usuario</a>
+    </div>
+</div>
+
+<form class="filtros" method="get">
+    <div class="flex-2">
+        <label for="buscar">Buscar</label>
+        <input type="search" id="buscar" name="q" placeholder="Usuario, nombre o correo" value="{{ request.GET.q|default:'' }}">
+    </div>
+    <div class="flex-1">
+        <label for="rol">Rol</label>
+        <select id="rol" name="rol">
+            <option value="">Todos</option>
+            {% for valor, etiqueta in roles %}
+            <option value="{{ valor }}" {% if request.GET.rol == valor %}selected{% endif %}>{{ etiqueta }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <button class="btn" type="submit">Filtrar</button>
+    </div>
+</form>
+
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Usuario</th>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th class="c">Rol</th>
+            <th class="c">Estado</th>
+            <th>Último acceso</th>
+            <th class="c">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in usuarios %}
+        <tr>
+            <td class="fw-600">{{ u.username }}</td>
+            <td>{% if u.persona %}{{ u.persona.nombre_completo }}{% else %}{{ u.get_full_name|default:"—" }}{% endif %}</td>
+            <td>{{ u.email|default:"—" }}</td>
+            <td class="c">{{ u.get_rol_display }}</td>
+            <td class="c">
+                {% if u.is_active %}<span class="badge badge--ok">Activo</span>{% else %}<span class="badge badge--no">Inactivo</span>{% endif %}
+            </td>
+            <td class="texto-sec">{{ u.last_login|date:"d/m/Y H:i"|default:"Nunca" }}</td>
+            <td class="c">
+                <a class="accion accion--editar" href="{% url 'cuentas:editar_usuario' u.pk %}">Editar</a>
+                <a class="accion accion--ver" href="{% url 'cuentas:contrasena_usuario' u.pk %}">Contraseña</a>
+                {% if u.pk != user.pk %}
+                    {% if u.is_active %}
+                    <a class="accion accion--eliminar" href="{% url 'cuentas:desactivar_usuario' u.pk %}">Desactivar</a>
+                    {% else %}
+                    <form class="inline" method="post" action="{% url 'cuentas:reactivar_usuario' u.pk %}">
+                        {% csrf_token %}
+                        <button class="btn-link accion accion--ver" type="submit">Reactivar</button>
+                    </form>
+                    {% endif %}
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td class="c texto-sec" colspan="7">No se encontraron usuarios.</td></tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+
+{% if is_paginated %}
+<div class="paginacion">
+    {% if page_obj.has_previous %}
+        <a class="btn btn--neutro" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Anterior</a>
+    {% else %}
+        <span class="btn is-disabled">Anterior</span>
+    {% endif %}
+    <span class="fw-600">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a class="btn btn--neutro" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Siguiente</a>
+    {% else %}
+        <span class="btn is-disabled">Siguiente</span>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

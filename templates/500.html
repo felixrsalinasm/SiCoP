@@ -1,0 +1,12 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Error del servidor{% endblock %}
+
+{% block contenido %}
+<div class="contenedor-estrecho text-center mt-4">
+    <h1 class="error-code">500</h1>
+    <h2>Error interno del servidor</h2>
+    <p class="texto-sec">Ocurrio un error inesperado. Intente nuevamente mas tarde.</p>
+    <a class="btn mt-4" href="/dashboard/">Regresar al inicio</a>
+</div>
+{% endblock %}

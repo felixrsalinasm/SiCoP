@@ -1,0 +1,124 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Inicio{% endblock %} — Sistema de Coordinación de Posgrado</title>
+    <link rel="stylesheet" href="{% static 'css/sicop.css' %}">
+    <script src="{% static 'js/sicop.js' %}" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="fila">
+            {% if user.is_authenticated %}
+            <button type="button" class="menu-toggle" aria-label="Abrir menú" aria-expanded="false" data-menu-toggle>&#9776;</button>
+            {% endif %}
+            <a href="{% url 'cuentas:dashboard' %}" class="navbar-brand">
+                <span class="navbar-brand__nombre">Sistema de Coordinación de Posgrado</span>
+            </a>
+        </div>
+        <div class="navbar-user">
+            {% if user.is_authenticated %}
+                <span class="navbar-user__nombre">
+                    {{ user.get_full_name|default:user.username }}
+                    <span class="navbar-user__rol">{{ user.get_rol_display }}</span>
+                </span>
+                <form method="post" action="{% url 'cuentas:logout' %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn">Cerrar sesión</button>
+                </form>
+            {% endif %}
+        </div>
+    </nav>
+    <div class="layout-wrapper">
+        {% if user.is_authenticated %}
+        <aside class="sidebar" id="menu-lateral">
+            <a href="{% url 'cuentas:dashboard' %}">Inicio</a>
+            {% if es_grupo_admin or es_grupo_secretaria or es_grupo_coordinador %}
+            <a href="{% url 'cuentas:avisos' %}">Avisos</a>
+            {% endif %}
+
+            {% if es_grupo_admin %}
+                <h4>Personas</h4>
+                <a href="{% url 'personas:lista_personas' %}">Todas las personas</a>
+                <a href="{% url 'personas:lista_profesores' %}">Profesores</a>
+                <a href="{% url 'personas:lista_estudiantes' %}">Alumnos</a>
+
+                <h4>Programas</h4>
+                <a href="{% url 'programas:lista_programas' %}">Programas</a>
+                <a href="{% url 'programas:lista_laboratorios' %}">Laboratorios</a>
+                <a href="{% url 'programas:lista_coordinadores' %}">Coordinadores</a>
+
+                <h4>Nombramientos</h4>
+                <a href="{% url 'nombramientos:lista_nombramientos' %}">Nombramientos</a>
+                <a href="{% url 'nombramientos:lista_tipos' %}">Tipos de nombramiento</a>
+
+                <h4>Tesis</h4>
+                <a href="{% url 'tesis:lista_tesis' %}">Tesis</a>
+                <a href="{% url 'tesis:lista_directores' %}">Directores</a>
+                <a href="{% url 'tesis:lista_comite' %}">Comité tutorial</a>
+                <a href="{% url 'tesis:lista_jurado' %}">Jurado de examen</a>
+
+                <h4>Sistema</h4>
+                <a href="{% url 'cuentas:lista_usuarios' %}">Usuarios</a>
+                <a href="{% url 'historial:historial_lista' %}">Historial de cambios</a>
+
+            {% elif es_grupo_secretaria %}
+                <h4>Personas</h4>
+                <a href="{% url 'personas:lista_personas' %}">Todas las personas</a>
+                <a href="{% url 'personas:lista_profesores' %}">Profesores</a>
+                <a href="{% url 'personas:lista_estudiantes' %}">Alumnos</a>
+
+                <h4>Nombramientos</h4>
+                <a href="{% url 'nombramientos:lista_nombramientos' %}">Nombramientos</a>
+
+                <h4>Tesis</h4>
+                <a href="{% url 'tesis:lista_tesis' %}">Tesis</a>
+
+            {% elif es_grupo_coordinador %}
+                <h4>Personas</h4>
+                <a href="{% url 'personas:lista_profesores' %}">Profesores</a>
+                <a href="{% url 'personas:lista_estudiantes' %}">Alumnos</a>
+
+                <h4>Programas</h4>
+                <a href="{% url 'programas:lista_programas' %}">Programas</a>
+                <a href="{% url 'programas:lista_laboratorios' %}">Laboratorios</a>
+                <a href="{% url 'programas:lista_coordinadores' %}">Coordinadores</a>
+
+                <h4>Nombramientos</h4>
+                <a href="{% url 'nombramientos:lista_nombramientos' %}">Nombramientos</a>
+
+                <h4>Tesis</h4>
+                <a href="{% url 'tesis:lista_tesis' %}">Tesis</a>
+                <a href="{% url 'tesis:lista_directores' %}">Directores</a>
+                <a href="{% url 'tesis:lista_comite' %}">Comité tutorial</a>
+                <a href="{% url 'tesis:lista_jurado' %}">Jurado de examen</a>
+
+            {% elif es_grupo_profesor %}
+                <h4>Consulta</h4>
+                <a href="{% url 'tesis:mis_estudiantes' %}">Mis estudiantes</a>
+                <a href="{% url 'tesis:lista_tesis' %}">Tesis</a>
+                <a href="{% url 'tesis:lista_comite' %}">Comité tutorial</a>
+                {% if user.persona and user.persona.profesor %}
+                <a href="{% url 'personas:detalle_profesor' user.persona.profesor.pk %}">Mi perfil</a>
+                {% endif %}
+            {% endif %}
+
+            <h4>Mi cuenta</h4>
+            <a href="{% url 'cuentas:cambiar_contrasena' %}">Cambiar contraseña</a>
+        </aside>
+        {% endif %}
+
+        <main class="container">
+            {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                <li class="alerta alerta--{{ message.tags|default:'info' }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% block contenido %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

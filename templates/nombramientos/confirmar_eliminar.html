@@ -1,0 +1,31 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Confirmar eliminación{% endblock %}
+
+{% block contenido %}
+<div class="centrado">
+    <div class="card card--chica text-center">
+        <h2>Confirmar eliminación</h2>
+        <p>¿Estás seguro de que deseas eliminar permanentemente 
+            {% if object.clave %}
+                el nombramiento <strong>{{ object.clave }}</strong>?
+            {% elif object.profesor %}
+                la vinculación del nombramiento con el profesor <strong>{{ object.profesor.persona.nombre_completo }}</strong>?
+            {% elif object.programa %}
+                la vinculación del nombramiento con el programa <strong>{{ object.programa.siglas }}</strong>?
+            {% else %}
+                <strong>{{ object }}</strong>?
+            {% endif %}
+        </p>
+        <p class="texto-sec mb-4">El registro se borrará del sistema. Una copia de sus datos quedará en el historial de cambios.</p>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="fila fila--centro">
+                <a class="btn btn--neutro" href="javascript:history.back()">Cancelar</a>
+                <button class="btn btn--peligro" type="submit">Eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

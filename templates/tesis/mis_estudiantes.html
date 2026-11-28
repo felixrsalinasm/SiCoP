@@ -1,0 +1,59 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Mis estudiantes de tesis{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Mis estudiantes de tesis</h1>
+</div>
+
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Estudiante</th>
+            <th class="c">Programa</th>
+            <th class="c">Rol</th>
+            <th class="c">Fecha de asignación</th>
+            <th class="c">Estado del estudiante</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for dir in directores %}
+        <tr>
+            <td>{{ dir.tesis.alumno.persona.nombre_completo }}</td>
+            <td class="c">{{ dir.tesis.programa.siglas }}</td>
+            <td class="c">{{ dir.get_tipo_direccion_display }}</td>
+            <td class="c">{{ dir.fecha_asignacion|default:"—" }}</td>
+            <td class="c">
+                <span class="badge badge--{{ dir.tesis.alumno.estado|lower }}">
+                    {{ dir.tesis.alumno.get_estado_display }}
+                </span>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td class="c" colspan="5">No tienes estudiantes de tesis asignados.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+
+{% if is_paginated %}
+<div class="paginacion">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn">Anterior</a>
+    {% else %}
+        <span class="btn is-disabled">Anterior</span>
+    {% endif %}
+
+    <span class="fw-600">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn">Siguiente</a>
+    {% else %}
+        <span class="btn is-disabled">Siguiente</span>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

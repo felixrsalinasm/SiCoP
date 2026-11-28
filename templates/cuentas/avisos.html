@@ -1,0 +1,36 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Avisos{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <div class="page-header__texto">
+        <h1>Avisos</h1>
+        <p class="subtitulo m-0">Situaciones que conviene atender antes de que se conviertan en un problema.</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="seccion-titulo">Nombramientos por vencer</h2>
+    <p class="texto-sec">Nombramientos que vencen en los próximos {{ dias_nombramiento }} días o que vencieron recientemente.</p>
+    {% for aviso in nombramientos %}
+    <div class="alerta alerta--{{ aviso.nivel }}">
+        <a class="link" href="{% url aviso.url_nombre aviso.url_pk %}">{{ aviso.titulo }}</a><br>{{ aviso.detalle }}
+    </div>
+    {% empty %}
+    <p class="m-0">No hay nombramientos próximos a vencer.</p>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h2 class="seccion-titulo">Alumnos cerca del plazo máximo</h2>
+    <p class="texto-sec">Alumnos activos a los que les quedan {{ meses_plazo }} meses o menos del plazo que marca el Reglamento (arts. 26 y 27).</p>
+    {% for aviso in plazos %}
+    <div class="alerta alerta--{{ aviso.nivel }}">
+        <a class="link" href="{% url aviso.url_nombre aviso.url_pk %}">{{ aviso.titulo }}</a><br>{{ aviso.detalle }}
+    </div>
+    {% empty %}
+    <p class="m-0">Ningún alumno está cerca de su plazo máximo.</p>
+    {% endfor %}
+</div>
+{% endblock %}

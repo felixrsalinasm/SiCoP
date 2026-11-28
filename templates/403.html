@@ -1,0 +1,12 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Acceso denegado{% endblock %}
+
+{% block contenido %}
+<div class="centrado">
+    <h1 class="error-code">403</h1>
+    <h2>Acceso denegado</h2>
+    <p>No tienes permiso para acceder a esta sección.</p>
+    <a class="btn mt-4" href="{% url 'cuentas:dashboard' %}">Regresar al inicio</a>
+</div>
+{% endblock %}

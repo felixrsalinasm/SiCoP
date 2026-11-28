@@ -1,0 +1,48 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}{% if form.instance.pk %}Editar asignación de coordinador{% else %}Asignar coordinador{% endif %}{% endblock %}
+
+{% block contenido %}
+<h1>{% if form.instance.pk %}Editar asignación de coordinador{% else %}Asignar coordinador{% endif %}</h1>
+
+<div class="card card--estrecha">
+    
+    {% if not form.instance.pk %}
+    <div class="alerta alerta--peligro">
+        <strong>Advertencia:</strong> Al asignar este nuevo coordinador, el coordinador actual de ese programa será cerrado automáticamente (se le asignará la fecha de hoy como fin de periodo).
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        
+        <div class="form-grid">
+            {% for field in form %}
+            <div>
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="ayuda">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                    <div class="campo-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+            
+            {% if form.instance.pk %}
+            <div>
+                <label for="id_fecha_fin">Fecha de fin (opcional; déjala en blanco si es el coordinador actual)</label>
+                <input type="date" name="fecha_fin" value="{{ form.instance.fecha_fin|date:'Y-m-d'|default:'' }}" id="id_fecha_fin">
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <a class="btn btn--neutro" href="{% url 'programas:lista_coordinadores' %}">Cancelar</a>
+            <button class="btn" type="submit">Guardar asignación</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

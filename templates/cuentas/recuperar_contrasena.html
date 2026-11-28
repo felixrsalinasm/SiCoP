@@ -1,0 +1,24 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Recuperar contraseña{% endblock %}
+
+{% block contenido %}
+<div class="login">
+    <div class="card">
+        <div class="login__marca">
+            <h1>Recuperar contraseña</h1>
+            <p>Escribe el correo registrado en tu cuenta y te enviaremos un enlace para crear una nueva.</p>
+        </div>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="campo">
+                <label for="id_email">Correo electrónico</label>
+                <input type="email" name="email" id="id_email" autocomplete="email" required autofocus>
+                {% for error in form.email.errors %}<div class="campo-error">{{ error }}</div>{% endfor %}
+            </div>
+            <button type="submit" class="btn btn--block mt-2">Enviar enlace</button>
+            <p class="text-center mt-2 m-0"><a class="link" href="{% url 'cuentas:login' %}">Volver a iniciar sesión</a></p>
+        </form>
+    </div>
+</div>
+{% endblock %}

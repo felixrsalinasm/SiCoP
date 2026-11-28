@@ -1,0 +1,90 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Tesis{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Tesis</h1>
+    {% if es_grupo_admin or es_grupo_secretaria %}
+        <a class="btn" href="{% url 'tesis:crear_tesis' %}">Nueva tesis</a>
+    {% endif %}
+</div>
+
+<form class="filtros" method="get">
+    <div class="flex-2">
+        <label>Buscar</label>
+        <input type="text" name="q" placeholder="Título de tesis" value="{{ request.GET.q|default:'' }}">
+    </div>
+    <div class="flex-1">
+        <label>Estado</label>
+        <select name="estado">
+            <option value="">Todos</option>
+            <option value="EN_PROCESO" {% if request.GET.estado == 'EN_PROCESO' %}selected{% endif %}>En proceso</option>
+            <option value="CONCLUIDA" {% if request.GET.estado == 'CONCLUIDA' %}selected{% endif %}>Concluida</option>
+            <option value="TITULADA" {% if request.GET.estado == 'TITULADA' %}selected{% endif %}>Titulada</option>
+        </select>
+    </div>
+    <div>
+        <button class="btn" type="submit">Filtrar</button>
+    </div>
+</form>
+
+
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Alumno</th>
+            <th class="c">Programa</th>
+            <th class="c">Estado</th>
+            <th>Fecha de registro</th>
+            <th class="c">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in tesis_lista %}
+        <tr>
+            <td>{{ t.titulo|truncatechars:60 }}</td>
+            <td>{{ t.alumno.persona.nombre_completo }}</td>
+            <td class="c">{{ t.programa.siglas }}</td>
+            <td class="c">
+                <span class="badge badge--{{ t.estado|lower }}">
+                    {{ t.get_estado_display }}
+                </span>
+            </td>
+            <td>{{ t.fecha_registro|default:"—" }}</td>
+            <td class="c">
+                <a class="accion accion--ver" href="{% url 'tesis:detalle_tesis' t.pk %}">Ver</a>
+                {% if es_grupo_admin or es_grupo_secretaria %}
+                <a class="accion accion--editar" href="{% url 'tesis:editar_tesis' t.pk %}">Editar</a>
+                {% endif %}
+                {% if es_grupo_admin %}
+                <a class="accion accion--eliminar" href="{% url 'tesis:eliminar_tesis' t.pk %}">Eliminar</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td class="c" colspan="6">No se encontraron tesis.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+
+{% if is_paginated %}
+<div class="paginacion">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Anterior</a>
+    {% else %}
+        <span class="btn is-disabled">Anterior</span>
+    {% endif %}
+    <span class="fw-600">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn">Siguiente</a>
+    {% else %}
+        <span class="btn is-disabled">Siguiente</span>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

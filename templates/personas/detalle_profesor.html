@@ -1,0 +1,82 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Ficha del profesor{% endblock %}
+
+{% block contenido %}
+<div class="page-header">
+    <h1>Ficha del profesor</h1>
+    <div>
+        {% if es_grupo_admin or es_grupo_secretaria %}
+        <a class="btn btn--secundario" href="{% url 'personas:editar_profesor' profesor.pk %}">Editar</a>
+        <a class="btn btn--neutro" href="{% url 'personas:lista_profesores' %}">Volver a la lista</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card grid-2">
+    <div><strong>Nombre completo:</strong> {{ profesor.persona.nombre_completo }}</div>
+    <div><strong>Grado académico:</strong> {{ profesor.get_grado_academico_display }}</div>
+    <div><strong>Laboratorio:</strong> {{ profesor.laboratorio|default:'No registrado' }}</div>
+    <div><strong>Correo electrónico:</strong> {{ profesor.persona.email }}</div>
+    <div><strong>Fecha de ingreso al IPN:</strong> {{ profesor.fecha_ingreso_ipn|default:'No registrado' }}</div>
+    <div><strong>Fecha de ingreso al CIC:</strong> {{ profesor.fecha_ingreso_cic|default:'No registrado' }}</div>
+    <div><strong>Externo:</strong> {% if profesor.es_externo %}Sí{% else %}No{% endif %}</div>
+    <div><strong>Activo:</strong> {% if profesor.activo %}Sí{% else %}No{% endif %}</div>
+</div>
+
+<h2>Nombramientos vigentes</h2>
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Tipo</th>
+            <th>Clave</th>
+            <th>Emisión</th>
+            <th>Vencimiento</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for np in profesor.nombramientos_profesor.all %}
+            {% if np.nombramiento.esta_vigente %}
+            <tr>
+                <td>{{ np.nombramiento.tipo.nombramiento }}</td>
+                <td>{{ np.nombramiento.clave }}</td>
+                <td>{{ np.nombramiento.fecha_emision|default:"—" }}</td>
+                <td>{{ np.nombramiento.fecha_vencimiento|default:"—" }}</td>
+            </tr>
+            {% endif %}
+        {% empty %}
+        <tr>
+            <td class="c" colspan="4">Sin nombramientos vigentes.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+
+<h2>Alumnos dirigidos activos</h2>
+<div class="tabla-scroll"><table class="tabla">
+    <thead>
+        <tr>
+            <th>Matrícula</th>
+            <th>Nombre</th>
+            <th>Programa</th>
+            <th class="c">Rol</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for dt in profesor.direcciones_tesis.all %}
+            {% if dt.activo and dt.estudiante.estado == 'ACTIVO' %}
+            <tr>
+                <td>{{ dt.estudiante.matricula }}</td>
+                <td>{{ dt.estudiante.persona.nombre_completo }}</td>
+                <td>{{ dt.estudiante.programa.siglas }}</td>
+                <td class="c">{% if dt.es_codirector %}Codirector{% else %}Director{% endif %}</td>
+            </tr>
+            {% endif %}
+        {% empty %}
+        <tr>
+            <td class="c" colspan="4">Sin alumnos activos.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

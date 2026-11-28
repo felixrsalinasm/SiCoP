@@ -1,0 +1,61 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}Vincular profesor a nombramiento{% endblock %}
+
+{% block contenido %}
+<h1>Vincular profesor a nombramiento</h1>
+
+<div class="card card--estrecha">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            {% for field in form %}
+            <div>
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="ayuda">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                    <div class="campo-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="alerta alerta--peligro">
+                    {% for error in form.non_field_errors %}
+                        <p class="m-0">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <a class="btn btn--neutro" href="javascript:history.back()">Cancelar</a>
+            <button class="btn" type="submit">Guardar</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Si viene el ID del nombramiento por GET, auto-seleccionarlo y deshabilitarlo
+    document.addEventListener("DOMContentLoaded", function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const nomb_id = urlParams.get('nomb');
+        if (nomb_id) {
+            const select = document.getElementById('id_nombramiento');
+            if(select) {
+                select.value = nomb_id;
+                // Clona el select, escóndelo como campo oculto para que Django lo reciba
+                let hiddenInput = document.createElement("input");
+                hiddenInput.type = "hidden";
+                hiddenInput.name = select.name;
+                hiddenInput.value = nomb_id;
+                select.parentNode.insertBefore(hiddenInput, select);
+                select.disabled = true;
+            }
+        }
+    });
+</script>
+{% endblock %}
